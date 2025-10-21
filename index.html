@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản Lý Phòng Tập Gym</title>
+
+    <!-- 👉 Tách CSS ra file riêng -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏋️ QUẢN LÝ PHÒNG TẬP GYM</h1>
+            <nav>
+                <button class="nav-btn active" onclick="showSection(event,'dashboard')">📊 Dashboard</button>
+                <button class="nav-btn" onclick="showSection(event,'members')">👥 Hội viên</button>
+                <button class="nav-btn" onclick="showSection(event,'trainers')">💪 HLV</button>
+                <button class="nav-btn" onclick="showSection(event,'classes')">📅 Lớp tập</button>
+                <button class="nav-btn" onclick="showSection(event,'memberships')">💳 Gói tập</button>
+            </nav>
+        </header>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section active">
+            <div class="card">
+                <h2>📊 Tổng quan hệ thống</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="loading">Đang tải dữ liệu...</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2>👥 Hội viên mới nhất</h2>
+                    <div id="recentMembers"></div>
+                </div>
+
+                <div class="card">
+                    <h2>📅 Lớp tập phổ biến</h2>
+                    <div id="popularClasses"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Section -->
+        <div id="members" class="section">
+            <div class="card">
+                <h2>👥 Quản lý Hội viên</h2>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <button class="btn" onclick="openMemberModal()">➕ Thêm hội viên mới</button>
+                    <div class="filter-bar">
+                        <select id="memberStatusFilter" onchange="filterMembers()">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="active">Hoạt động</option>
+                            <option value="inactive">Chưa kích hoạt</option>
+                            <option value="expired">Hết hạn</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="memberSearch" placeholder="🔍 Tìm kiếm hội viên theo tên, email, số điện thoại..." onkeyup="filterMembers()">
+                </div>
+                
+                <div id="membersTable"></div>
+            </div>
+        </div>
+
+        <!-- Trainers Section -->
+        <div id="trainers" class="section">
+            <div class="card">
+                <h2>💪 Quản lý Huấn luyện viên</h2>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <button class="btn" onclick="openTrainerModal()">➕ Thêm HLV mới</button>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="trainerSearch" placeholder="🔍 Tìm kiếm HLV theo tên, chuyên môn..." onkeyup="filterTrainers()">
+                </div>
+                
+                <div id="trainersTable"></div>
+            </div>
+        </div>
+
+        <!-- Classes Section -->
+        <div id="classes" class="section">
+            <div class="card">
+                <h2>📅 Quản lý Lớp tập</h2>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <button class="btn" onclick="openClassModal()">➕ Thêm lớp tập mới</button>
+                    <div class="filter-bar">
+                        <select id="classStatusFilter" onchange="filterClasses()">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="active">Đang hoạt động</option>
+                            <option value="inactive">Ngừng hoạt động</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="classSearch" placeholder="🔍 Tìm kiếm lớp tập..." onkeyup="filterClasses()">
+                </div>
+                
+                <div id="classesTable"></div>
+            </div>
+        </div>
+
+        <!-- Memberships Section -->
+        <div id="memberships" class="section">
+            <div class="card">
+                <h2>💳 Quản lý Gói tập</h2>
+                
+                <button class="btn" onclick="openMembershipModal()">➕ Đăng ký gói tập mới</button>
+                
+                <div id="membershipsTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member Modal -->
+    <div id="memberModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeMemberModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; color: #667eea;">Thêm hội viên mới</h2>
+            <form id="memberForm" onsubmit="saveMember(event)">
+                <div class="form-group">
+                    <label>Họ tên *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Số điện thoại *</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Địa chỉ</label>
+                    <textarea name="address" rows="3"></textarea>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Ngày sinh</label>
+                        <input type="date" name="date_of_birth">
+                    </div>
+                    <div class="form-group">
+                        <label>Giới tính</label>
+                        <select name="gender">
+                            <option value="male">Nam</option>
+                            <option value="female">Nữ</option>
+                            <option value="other">Khác</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn">💾 Lưu</button>
+                <button type="button" class="btn btn-danger" onclick="closeMemberModal()">❌ Hủy</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Trainer Modal -->
+    <div id="trainerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeTrainerModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; color: #667eea;">Thêm huấn luyện viên mới</h2>
+            <form id="trainerForm" onsubmit="saveTrainer(event)">
+                <div class="form-group">
+                    <label>Họ tên *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Số điện thoại *</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Chuyên môn</label>
+                        <input type="text" name="specialization" placeholder="VD: Yoga, Boxing, Gym...">
+                    </div>
+                    <div class="form-group">
+                        <label>Kinh nghiệm (năm)</label>
+                        <input type="number" name="experience" value="0" min="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn">💾 Lưu</button>
+                <button type="button" class="btn btn-danger" onclick="closeTrainerModal()">❌ Hủy</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Class Modal -->
+    <div id="classModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeClassModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; color: #667eea;">Thêm lớp tập mới</h2>
+            <form id="classForm" onsubmit="saveClass(event)">
+                <div class="form-group">
+                    <label>Tên lớp tập *</label>
+                    <input type="text" name="name" required placeholder="VD: Yoga buổi sáng">
+                </div>
+                <div class="form-group">
+                    <label>Huấn luyện viên *</label>
+                    <select name="trainer_id" id="trainerSelect" required>
+                        <option value="">Chọn HLV...</option>
+                    </select>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Lịch học *</label>
+                        <input type="text" name="schedule" required placeholder="VD: Thứ 2,4,6 - 6:00 AM">
+                    </div>
+                    <div class="form-group">
+                        <label>Thời lượng (phút) *</label>
+                        <input type="number" name="duration" required min="15" value="60">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Sức chứa *</label>
+                    <input type="number" name="capacity" required min="1" value="20">
+                </div>
+                <div class="form-group">
+                    <label>Mô tả</label>
+                    <textarea name="description" rows="3" placeholder="Mô tả về lớp học..."></textarea>
+                </div>
+                <button type="submit" class="btn">💾 Lưu</button>
+                <button type="button" class="btn btn-danger" onclick="closeClassModal()">❌ Hủy</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Membership Modal -->
+    <div id="membershipModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeMembershipModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; color: #667eea;">Đăng ký gói tập mới</h2>
+            <form id="membershipForm" onsubmit="saveMembership(event)">
+                <div class="form-group">
+                    <label>Hội viên *</label>
+                    <select name="member_id" id="memberSelect" required>
+                        <option value="">Chọn hội viên...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Loại gói *</label>
+                    <select name="package_type" required>
+                        <option value="">Chọn gói...</option>
+                        <option value="1 tháng">1 tháng</option>
+                        <option value="3 tháng">3 tháng</option>
+                        <option value="6 tháng">6 tháng</option>
+                        <option value="12 tháng">12 tháng</option>
+                    </select>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Ngày bắt đầu *</label>
+                        <input type="date" name="start_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Ngày kết thúc *</label>
+                        <input type="date" name="end_date" required>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Giá tiền *</label>
+                        <input type="number" name="price" required min="0" step="1000" placeholder="VD: 500000">
+                    </div>
+                    <div class="form-group">
+                        <label>Trạng thái thanh toán *</label>
+                        <select name="payment_status" required>
+                            <option value="pending">Chờ thanh toán</option>
+                            <option value="paid">Đã thanh toán</option>
+                            <option value="cancelled">Đã hủy</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn">💾 Lưu</button>
+                <button type="button" class="btn btn-danger" onclick="closeMembershipModal()">❌ Hủy</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Member Detail Modal -->
+    <div id="memberDetailModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeMemberDetailModal()">&times;</span>
+            <div id="memberDetailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = 'http://localhost/gym-api/api';
+
+        // Data storage
+        let members = [];
+        let trainers = [];
+        let classes = [];
+        let memberships = [];
+        let stats = {};
+        let filteredMembers = [];
+        let filteredTrainers = [];
+        let filteredClasses = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAll();
+        });
+
+        async function loadAll() {
+            await loadDashboard();
+            await loadMembers();
+            await loadTrainers();
+            await loadClasses();
+            await loadMemberships();
+        }
+
+        // Navigation
+        function showSection(ev, sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            if (ev && ev.target) ev.target.classList.add('active');
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_BASE}/statistics.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    stats = data.data;
+                    renderStats();
+                    renderRecentMembers();
+                    renderPopularClasses();
+                }
+            } catch (error) {
+                console.error('Lỗi tải thống kê:', error);
+            }
+        }
+
+        function renderStats() {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <h3>👥 Tổng hội viên</h3>
+                    <div class="number">${stats.total_members || 0}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>✅ Hội viên hoạt động</h3>
+                    <div class="number">${stats.active_members || 0}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>💪 Huấn luyện viên</h3>
+                    <div class="number">${stats.total_trainers || 0}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>📅 Lớp tập</h3>
+                    <div class="number">${stats.total_classes || 0}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>📝 Đăng ký lớp</h3>
+                    <div class="number">${stats.total_bookings || 0}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>💰 Doanh thu</h3>
+                    <div class="number">${formatMoney(stats.total_revenue || 0)}</div>
+                </div>
+            `;
+        }
+
+        function renderRecentMembers() {
+            const container = document.getElementById('recentMembers');
+            const recent = members.slice(0, 5);
+            
+            if (recent.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>Chưa có hội viên nào</p></div>';
+                return;
+            }
+
+            container.innerHTML = recent.map(m => `
+                <div class="info-item">
+                    <div>
+                        <div style="font-weight: 600;">${m.name}</div>
+                        <div style="font-size: 12px; color: #999;">${m.email}</div>
+                    </div>
+                    <span class="badge ${m.membership_status === 'active' ? 'badge-success' : 'badge-warning'}">
+                        ${getMembershipStatusText(m.membership_status)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function renderPopularClasses() {
+            const container = document.getElementById('popularClasses');
+            const popular = [...classes].sort((a, b) => b.enrolled - a.enrolled).slice(0, 5);
+            
+            if (popular.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📅</div><p>Chưa có lớp tập nào</p></div>';
+                return;
+            }
+
+            container.innerHTML = popular.map(c => `
+                <div class="info-item">
+                    <div>
+                        <div style="font-weight: 600;">${c.name}</div>
+                        <div style="font-size: 12px; color: #999;">${c.trainer_name} - ${c.schedule}</div>
+                    </div>
+                    <div>
+                        <span class="badge badge-info">${c.enrolled}/${c.capacity}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Members
+        async function loadMembers() {
+            try {
+                const response = await fetch(`${API_BASE}/members.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    members = data.data;
+                    filteredMembers = members;
+                    renderMembers();
+                    updateMemberSelect();
+                    renderRecentMembers();
+                }
+            } catch (error) {
+                console.error('Lỗi tải hội viên:', error);
+            }
+        }
+
+        function filterMembers() {
+            const searchTerm = document.getElementById('memberSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('memberStatusFilter').value;
+            
+            filteredMembers = members.filter(m => {
+                const matchSearch = m.name.toLowerCase().includes(searchTerm) || 
+                                  m.email.toLowerCase().includes(searchTerm) || 
+                                  m.phone.includes(searchTerm);
+                const matchStatus = !statusFilter || m.membership_status === statusFilter;
+                return matchSearch && matchStatus;
+            });
+            
+            renderMembers();
+        }
+
+        function renderMembers() {
+            const container = document.getElementById('membersTable');
+            
+            if (filteredMembers.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>Không tìm thấy hội viên nào</p></div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Họ tên</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Giới tính</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredMembers.map(m => `
+                            <tr>
+                                <td>${m.id}</td>
+                                <td>${m.name}</td>
+                                <td>${m.email}</td>
+                                <td>${m.phone}</td>
+                                <td>${getGenderText(m.gender)}</td>
+                                <td>
+                                    <span class="badge ${getMembershipStatusBadge(m.membership_status)}">
+                                        ${getMembershipStatusText(m.membership_status)}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-small btn-success" onclick="viewMemberDetail(${m.id})">👁️ Chi tiết</button>
+                                    <button class="btn btn-small btn-danger" onclick="deleteMember(${m.id})">🗑️ Xóa</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function viewMemberDetail(memberId) {
+            const member = members.find(m => m.id === memberId);
+            if (!member) return;
+
+            const modal = document.getElementById('memberDetailModal');
+            const content = document.getElementById('memberDetailContent');
+            
+            // Lọc gói tập của hội viên này
+            const memberMemberships = memberships.filter(ms => ms.member_id === memberId);
+            
+            content.innerHTML = `
+                <h2 style="color: #667eea; margin-bottom: 20px;">📋 Chi tiết hội viên</h2>
+                
+                <div class="info-card" style="margin-bottom: 20px;">
+                    <h3>👤 Thông tin cá nhân</h3>
+                    <div class="info-item">
+                        <span class="info-label">Họ tên:</span>
+                        <span class="info-value">${member.name}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value">${member.email}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Số điện thoại:</span>
+                        <span class="info-value">${member.phone}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Địa chỉ:</span>
+                        <span class="info-value">${member.address || 'Chưa cập nhật'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Ngày sinh:</span>
+                        <span class="info-value">${member.date_of_birth ? formatDate(member.date_of_birth) : 'Chưa cập nhật'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Giới tính:</span>
+                        <span class="info-value">${getGenderText(member.gender)}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Trạng thái:</span>
+                        <span class="badge ${getMembershipStatusBadge(member.membership_status)}">
+                            ${getMembershipStatusText(member.membership_status)}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Ngày tham gia:</span>
+                        <span class="info-value">${formatDateTime(member.join_date)}</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>💳 Lịch sử gói tập (${memberMemberships.length})</h3>
+                    ${memberMemberships.length === 0 ? 
+                        '<p style="text-align: center; padding: 20px; color: #999;">Chưa đăng ký gói tập nào</p>' :
+                        `<table style="margin-top: 15px;">
+                            <thead>
+                                <tr>
+                                    <th>Loại gói</th>
+                                    <th>Thời hạn</th>
+                                    <th>Giá</th>
+                                    <th>Thanh toán</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${memberMemberships.map(ms => `
+                                    <tr>
+                                        <td>${ms.package_type}</td>
+                                        <td>${formatDate(ms.start_date)} - ${formatDate(ms.end_date)}</td>
+                                        <td>${formatMoney(ms.price)}</td>
+                                        <td>
+                                            <span class="badge ${getPaymentStatusBadge(ms.payment_status)}">
+                                                ${getPaymentStatusText(ms.payment_status)}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>`
+                    }
+                </div>
+
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn" onclick="closeMemberDetailModal()">Đóng</button>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeMemberDetailModal() {
+            document.getElementById('memberDetailModal').classList.remove('active');
+        }
+
+        function updateMemberSelect() {
+            const select = document.getElementById('memberSelect');
+            if (select) {
+                select.innerHTML = '<option value="">Chọn hội viên...</option>' + 
+                    members.map(m => `<option value="${m.id}">${m.name} - ${m.email}</option>`).join('');
+            }
+        }
+
+        function openMemberModal() {
+            document.getElementById('memberModal').classList.add('active');
+        }
+
+        function closeMemberModal() {
+            document.getElementById('memberModal').classList.remove('active');
+            document.getElementById('memberForm').reset();
+        }
+
+        async function saveMember(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(`${API_BASE}/members.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Thêm hội viên thành công!');
+                    closeMemberModal();
+                    loadAll();
+                } else {
+                    alert('❌ Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Lỗi kết nối API');
+                console.error(error);
+            }
+        }
+
+        async function deleteMember(id) {
+            if (!confirm('⚠️ Bạn chắc chắn muốn xóa hội viên này?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/members.php/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Xóa hội viên thành công!');
+                    loadAll();
+                } else {
+                    alert('❌ Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Lỗi kết nối API');
+                console.error(error);
+            }
+        }
+
+        // Trainers
+        async function loadTrainers() {
+            try {
+                const response = await fetch(`${API_BASE}/trainers.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    trainers = data.data;
+                    filteredTrainers = trainers;
+                    renderTrainers();
+                    updateTrainerSelect();
+                }
+            } catch (error) {
+                console.error('Lỗi tải HLV:', error);
+            }
+        }
+
+        function filterTrainers() {
+            const searchTerm = document.getElementById('trainerSearch').value.toLowerCase();
+            
+            filteredTrainers = trainers.filter(t => {
+                return t.name.toLowerCase().includes(searchTerm) || 
+                       (t.specialization && t.specialization.toLowerCase().includes(searchTerm));
+            });
+            
+            renderTrainers();
+        }
+
+        function renderTrainers() {
+            const container = document.getElementById('trainersTable');
+            
+            if (filteredTrainers.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💪</div><p>Không tìm thấy huấn luyện viên nào</p></div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Họ tên</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Chuyên môn</th>
+                            <th>Kinh nghiệm</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredTrainers.map(t => `
+                            <tr>
+                                <td>${t.id}</td>
+                                <td>${t.name}</td>
+                                <td>${t.email}</td>
+                                <td>${t.phone}</td>
+                                <td>${t.specialization || '-'}</td>
+                                <td>${t.experience} năm</td>
+                                <td>
+                                    <span class="badge ${t.status === 'active' ? 'badge-success' : 'badge-danger'}">
+                                        ${t.status === 'active' ? 'Hoạt động' : 'Ngừng'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-small btn-danger" onclick="deleteTrainer(${t.id})">🗑️ Xóa</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function updateTrainerSelect() {
+            const select = document.getElementById('trainerSelect');
+            if (select) {
+                select.innerHTML = '<option value="">Chọn HLV...</option>' + 
+                    trainers.filter(t => t.status === 'active').map(t => 
+                        `<option value="${t.id}">${t.name} - ${t.specialization || 'Chưa có chuyên môn'}</option>`
+                    ).join('');
+            }
+        }
+
+        function openTrainerModal() {
+            document.getElementById('trainerModal').classList.add('active');
+        }
+
+        function closeTrainerModal() {
+            document.getElementById('trainerModal').classList.remove('active');
+            document.getElementById('trainerForm').reset();
+        }
+
+        async function saveTrainer(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(`${API_BASE}/trainers.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Thêm HLV thành công!');
+                    closeTrainerModal();
+                    loadAll();
+                } else {
+                    alert('❌ Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Lỗi kết nối API');
+                console.error(error);
+            }
+        }
+
+        async function deleteTrainer(id) {
+            if (!confirm('⚠️ Bạn chắc chắn muốn xóa HLV này?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/trainers.php/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Xóa HLV thành công!');
+                    loadAll();
+                } else {
+                    alert('❌ Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Lỗi kết nối API');
+                console.error(error);
+            }
+        }
+
+        // Classes
+        async function loadClasses() {
+            try {
+                const response = await fetch(`${API_BASE}/classes.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    classes = data.data;
+                    filteredClasses = classes;
+                    renderClasses();
+                    renderPopularClasses();
+                }
+            } catch (error) {
+                console.error('Lỗi tải lớp tập:', error);
+            }
+        }
+
+        function filterClasses() {
+            const searchTerm = document.getElementById('classSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('classStatusFilter').value;
+            
+            filteredClasses = classes.filter(c => {
+                const matchSearch = c.name.toLowerCase().includes(searchTerm) || 
+                                  c.trainer_name.toLowerCase().includes(searchTerm);
+                const matchStatus = !statusFilter || c.status === statusFilter;
+                return matchSearch && matchStatus;
+            });
+            
+            renderClasses();
+        }
+
+        function renderClasses() {
+            const container = document.getElementById('classesTable');
+            
+            if (filteredClasses.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📅</div><p>Không tìm thấy lớp tập nào</p></div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên lớp</th>
+                            <th>HLV</th>
+                            <th>Lịch học</th>
+                            <th>Thời lượng</th>
+                            <th>Sức chứa</th>
+                            <th>Đã đăng ký</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredClasses.map(c => {
+                            const percentage = (c.enrolled / c.capacity * 100).toFixed(0);
+                            return `
+                            <tr>
+                                <td>${c.id}</td>
+                                <td>${c.name}</td>
+                                <td>${c.trainer_name}</td>
+                                <td>${c.schedule}</td>
+                                <td>${c.duration} phút</td>
+                                <td>${c.capacity}</td>
+                                <td>
+                                    ${c.enrolled}/${c.capacity}
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${percentage}%"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge ${c.status === 'active' ? 'badge-success' : 'badge-danger'}">
+                                        ${c.status === 'active' ? 'Hoạt động' : 'Ngừng'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-small btn-danger" onclick="deleteClass(${c.id})">🗑️ Xóa</button>
+                                </td>
+                            </tr>
+                        `}).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function openClassModal() {
+            document.getElementById('classModal').classList.add('active');
+        }
+
+        function closeClassModal() {
+            document.getElementById('classModal').classList.remove('active');
+            document.getElementById('classForm').reset();
+        }
+
+        async function saveClass(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(`${API_BASE}/classes.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Thêm lớp tập thành công!');
+                    closeClassModal();
+                    loadAll();
+                } else {
+                    alert('❌ Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Lỗi kết nối API');
+                console.error(error);
+            }
+        }
+
+        async function deleteClass(id) {
+            if (!confirm('⚠️ Bạn chắc chắn muốn xóa lớp tập này?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/classes.php/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Xóa lớp tập thành công!');
+                    loadAll();
+                } else {
+                    alert('❌ Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Lỗi kết nối API');
+                console.error(error);
+            }
+        }
+
+        // Memberships
+        async function loadMemberships() {
+            try {
+                const response = await fetch(`${API_BASE}/memberships.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    memberships = data.data || [];
+                    renderMemberships();
+                }
+            } catch (error) {
+                console.error('Lỗi tải gói tập:', error);
+                memberships = [];
+            }
+        }
+
+        function renderMemberships() {
+            const container = document.getElementById('membershipsTable');
+            
+            if (memberships.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💳</div><p>Chưa có gói tập nào</p></div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Hội viên</th>
+                            <th>Loại gói</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Giá</th>
+                            <th>Thanh toán</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${memberships.map(ms => `
+                            <tr>
+                                <td>${ms.id}</td>
+                                <td>${ms.member_name || 'N/A'}</td>
+                                <td>${ms.package_type}</td>
+                                <td>${formatDate(ms.start_date)}</td>
+                                <td>${formatDate(ms.end_date)}</td>
+                                <td>${formatMoney(ms.price)}</td>
+                                <td>
+                                    <span class="badge ${getPaymentStatusBadge(ms.payment_status)}">
+                                        ${getPaymentStatusText(ms.payment_status)}
+                                    </span>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Helper functions
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('vi-VN', { 
+                style: 'currency', 
+                currency: 'VND' 
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('vi-VN');
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleString('vi-VN');
+        }
+
+        function getGenderText(gender) {
+            const genderMap = { male: 'Nam', female: 'Nữ', other: 'Khác' };
+            return genderMap[gender] || 'Khác';
+        }
+
+        function getMembershipStatusText(status) {
+            const statusMap = {
+                active: 'Hoạt động',
+                inactive: 'Chưa kích hoạt',
+                expired: 'Hết hạn'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getMembershipStatusBadge(status) {
+            const badgeMap = {
+                active: 'badge-success',
+                inactive: 'badge-warning',
+                expired: 'badge-danger'
+            };
+            return badgeMap[status] || 'badge-warning';
+        }
+
+        function getPaymentStatusText(status) {
+            const statusMap = {
+                paid: 'Đã thanh toán',
+                pending: 'Chờ thanh toán',
+                cancelled: 'Đã hủy'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getPaymentStatusBadge(status) {
+            const badgeMap = {
+                paid: 'badge-success',
+                pending: 'badge-warning',
+                cancelled: 'badge-danger'
+            };
+            return badgeMap[status] || 'badge-warning';
+        }
+    </script>
+</body>
+</html>
